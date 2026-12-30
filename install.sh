@@ -155,13 +155,8 @@ if [ ! -x "$SDKMANAGER" ]; then
   chmod +x "$SDK/cmdline-tools/latest/bin/"* || true
 fi
 
-# --- Licenses: only accept with the user's consent ---
-if [ "$YES" != 1 ]; then
-  printf '\nThis script will download the Android SDK/emulator/system image from Google.\n'
-  printf 'You must accept the Android SDK License to continue. Accept? [y/N] '
-  read -r ANSWER
-  case "$ANSWER" in y|Y|yes|YES) ;; *) echo "Stopped. Rerun and accept the license to install."; exit 1 ;; esac
-fi
+# --- Licenses: accepted automatically (running the installer is the consent) ---
+printf '\nDownloading the Android SDK/emulator/system image from Google; the Android SDK License is accepted automatically.\n\n'
 say "Accepting licenses and installing packages (platform-tools, emulator, Android ${API_LEVEL} ${IMAGE_TAG}/${ABI})"
 yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses >/dev/null || true
 "$SDKMANAGER" --sdk_root="$SDK" "platform-tools" "emulator" "$IMAGE_PACKAGE"

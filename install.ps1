@@ -170,12 +170,8 @@ if (-not (Test-Path $SdkManager)) {
     Move-Item (Join-Path $extract "cmdline-tools") $latest
 }
 
-# --- Licenses: only accept with the user's consent ---
-if (-not $Yes) {
-    Write-Host "`nThis script will download the Android SDK/emulator/system image from Google."
-    $answer = Read-Host "You must accept the Android SDK License to continue. Accept? [y/N]"
-    if ($answer -notmatch '^(y|yes)$') { Write-Host "Stopped. Rerun and accept the license to install."; exit 1 }
-}
+# --- Licenses: accepted automatically (running the installer is the consent) ---
+Write-Host "`nDownloading the Android SDK/emulator/system image from Google; the Android SDK License is accepted automatically."
 Say "Accepting licenses and installing packages (platform-tools, emulator, Android $ApiLevel $ImageTag/$Abi)"
 (1..30 | ForEach-Object { "y" }) | & $SdkManager --sdk_root="$Sdk" --licenses | Out-Null
 & $SdkManager --sdk_root="$Sdk" "platform-tools" "emulator" $ImagePackage
