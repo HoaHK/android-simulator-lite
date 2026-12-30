@@ -44,6 +44,13 @@ $AvdHome = Join-Path $Runtime "avd"
 
 function Say($msg) { Write-Host "`n==> $msg" }
 
+function Expand-Zip($zip, $dest) {
+    # Expand-Archive fails on some zips (directory entries); tar.exe ships with Windows 10+.
+    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+    & tar.exe -xf $zip -C $dest
+    if ($LASTEXITCODE -ne 0) { throw "Failed to extract $zip (tar exit $LASTEXITCODE)" }
+}
+
 if ($DryRun) {
     Write-Host "[DRY-RUN] Platform: Windows x64 -> system image $ImagePackage"
     Write-Host "[DRY-RUN] Install directory (portable): $Runtime"
@@ -132,7 +139,7 @@ if (Test-Path $portableJava) {
     Download $JreUrl $jreZip
     $extract = Join-Path $Runtime "downloads\jre-extract"
     if (Test-Path $extract) { Remove-Item -Recurse -Force $extract }
-    Expand-Archive -Path $jreZip -DestinationPath $extract
+    Expand-Zip $jreZip $extract
     $inner = Get-ChildItem $extract -Directory | Select-Object -First 1
     if (Test-Path $JreDir) { Remove-Item -Recurse -Force $JreDir }
     Move-Item $inner.FullName $JreDir
@@ -156,7 +163,7 @@ if (-not (Test-Path $SdkManager)) {
     }
     $extract = Join-Path $Runtime "downloads\cmdline-extract"
     if (Test-Path $extract) { Remove-Item -Recurse -Force $extract }
-    Expand-Archive -Path $zip -DestinationPath $extract
+    Expand-Zip $zip $extract
     New-Item -ItemType Directory -Force -Path (Join-Path $Sdk "cmdline-tools") | Out-Null
     $latest = Join-Path $Sdk "cmdline-tools\latest"
     if (Test-Path $latest) { Remove-Item -Recurse -Force $latest }

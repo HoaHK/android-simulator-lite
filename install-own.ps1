@@ -70,6 +70,13 @@ $Manifest = Get-Content (Join-Path $Root "manifest.json") -Raw | ConvertFrom-Jso
 
 function Say($msg) { Write-Host "`n==> $msg" }
 
+function Expand-Zip($zip, $dest) {
+    # Expand-Archive fails on some zips (directory entries); tar.exe ships with Windows 10+.
+    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+    & tar.exe -xf $zip -C $dest
+    if ($LASTEXITCODE -ne 0) { throw "Failed to extract $zip (tar exit $LASTEXITCODE)" }
+}
+
 if ($env:PROCESSOR_ARCHITECTURE -ne "AMD64") {
     throw "P1 only supports Windows x64 (x86_64 guest). This machine is $env:PROCESSOR_ARCHITECTURE."
 }
@@ -170,7 +177,7 @@ if (-not $Python) {
         Say "Downloading embeddable Python (no Python 3.9+ on this machine)"
         $zip = Join-Path $Runtime ("downloads\" + $Manifest.python_windows.file)
         Download $Manifest.python_windows.url $zip
-        Expand-Archive -Path $zip -DestinationPath $pyDir -Force
+        Expand-Zip $zip $pyDir
     }
     $Python = $pyExe
 }
@@ -199,7 +206,7 @@ if (-not (Test-Path $QemuExe)) {
             }
             Write-Host "SHA-256 QEMU portable OK."
         }
-        Expand-Archive -Path $portableZip -DestinationPath (Join-Path $Runtime "qemu") -Force
+        Expand-Zip $portableZip (Join-Path $Runtime "qemu")
         if (-not (Test-Path $QemuExe)) {
             throw "Portable QEMU extracted but $QemuExe was not found."
         }
@@ -233,7 +240,7 @@ if ($Manifest.image.kind -eq "qcow2" -and -not (Test-Path (Join-Path $Runtime "z
     $hash = (Get-FileHash $zstdZip -Algorithm SHA256).Hash.ToLower()
     if ($hash -ne $Manifest.tools.zstd_windows.sha256) { throw "zstd SHA-256 mismatch: $hash" }
     $zstdTmp = Join-Path $Runtime "downloads\zstd-extract"
-    Expand-Archive -Path $zstdZip -DestinationPath $zstdTmp -Force
+    Expand-Zip $zstdZip $zstdTmp
     $zstdExe = Get-ChildItem -Path $zstdTmp -Filter zstd.exe -Recurse | Select-Object -First 1
     if (-not $zstdExe) { throw "zstd.exe not found in $($Manifest.tools.zstd_windows.file)" }
     Copy-Item $zstdExe.FullName (Join-Path $Runtime "zstd.exe") -Force
