@@ -170,8 +170,8 @@ if (-not (Test-Path $SdkManager)) {
 # --- Licenses: accepted automatically (running the installer is the consent) ---
 Write-Host "`nDownloading the Android SDK/emulator/system image from Google; the Android SDK License is accepted automatically."
 Say "Downloading platform-tools, emulator, Android $ApiLevel $ImageTag/$Abi"
-(1..30 | ForEach-Object { "y" }) | & $SdkManager --sdk_root="$Sdk" --licenses 2>$null | Out-Null
-& $SdkManager --sdk_root="$Sdk" "platform-tools" "emulator" $ImagePackage 2>&1 | Where-Object { $_ -notmatch 'deprecated|android.*binary|d\.android\.com|^\s*$' }
+(1..30 | ForEach-Object { "y" }) | & cmd.exe /c "`"$SdkManager`" --sdk_root=`"$Sdk`" --licenses" 2>$null | Out-Null
+& cmd.exe /c "`"$SdkManager`" --sdk_root=`"$Sdk`" platform-tools emulator $ImagePackage"
 if ($LASTEXITCODE -ne 0) { throw "sdkmanager package install failed (exit $LASTEXITCODE)." }
 
 # --- Create the VM ---
@@ -180,7 +180,7 @@ if ((Test-Path $AvdDir) -and (-not $Recreate)) {
     Write-Host "VM $AvdName already exists, keeping its data (use -Recreate to rebuild it)."
 } else {
     Say "Creating VM $AvdName"
-    "no" | & $AvdManager create avd --force --name $AvdName --package $ImagePackage 2>&1 | Where-Object { $_ -notmatch 'custom hardware profile|Auto-selecting|Loading local repository' }
+    "no" | & cmd.exe /c "`"$AvdManager`" create avd --force --name $AvdName --package $ImagePackage"
     if ($LASTEXITCODE -ne 0) { throw "avdmanager VM creation failed (exit $LASTEXITCODE)." }
 }
 
