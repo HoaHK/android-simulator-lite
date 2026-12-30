@@ -1,0 +1,53 @@
+name: Mirror Android image to own channel
+
+# One-off bridge until the self-built P2b image exists: fetch the community
+# Bliss OS FOSS ISO once on a fast runner and re-host it on this project's
+# GitHub Releases, so installers download from the project channel (CDN,
+# parallel ranges) instead of SourceForge. Attribution and source links go
+# in the release notes; the image itself is unmodified.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download ISO from SourceForge mirrors
+        run: |
+          set -euo pipefail
+          FILE="Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso"
+          for M in gigenet cfhcable netix phoenixnap master downloads; do
+            URL="https://${M}.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/${FILE}"
+            echo "Trying $URL"
+            if curl -fL --retry 3 -o "$FILE" "$URL"; then break; fi
+          done
+          ls -lh "$FILE"
+          sha256sum "$FILE" | tee "${FILE}.sha256"
+          echo "ISO_SHA256=$(cut -d' ' -f1 "${FILE}.sha256")" >> "$GITHUB_ENV"
+          echo "ISO_SIZE=$(stat -c%s "$FILE")" >> "$GITHUB_ENV"
+
+      - name: Publish release with ISO asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          FILE="Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso"
+          cat > notes.md <<EOF
+          Android 12L (API 32) FOSS image used by the installer until the
+          self-built P2b image ships. This is an unmodified mirror of the
+          community Bliss OS 15.9.2 FOSS build (no GApps; microG + F-Droid
+          included), re-hosted on the project channel for download speed.
+
+          - Upstream: https://blissos.org / https://sourceforge.net/projects/blissos-x86/
+          - Source: https://github.com/BlissRoms-x86
+          - SHA-256: ${ISO_SHA256}
+          - Size: ${ISO_SIZE} bytes
+          EOF
+          gh release create image-v15.9.2 "$FILE" "${FILE}.sha256" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Android 12L image (Bliss OS 15.9.2 FOSS mirror)" \
+            --notes-file notes.md
