@@ -71,13 +71,8 @@ $env:ANDROID_AVD_HOME = $AvdHome
 $env:ANDROID_USER_HOME = Join-Path $Runtime ".android"
 
 # --- WHPX virtualization ---
-Say "Checking virtualization (Windows Hypervisor Platform)"
-$hypervisor = $false
-try { $hypervisor = (Get-CimInstance Win32_ComputerSystem).HypervisorPresent } catch {}
-Write-Host "HypervisorPresent: $hypervisor"
 $whpxState = $null
 try { $whpxState = (Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform).State } catch {}
-if ($whpxState) { Write-Host "Windows Hypervisor Platform: $whpxState" }
 if ($whpxState -ne "Enabled") {
     if ($EnableVirtualization) {
         $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -89,12 +84,6 @@ if ($whpxState -ne "Enabled") {
             Write-Host "WHPX enabled. RESTART the machine, then rerun install.ps1."
             Write-Host "The script keeps installing the SDK/VM, but the VM only runs smoothly after the restart."
         }
-    } else {
-        Write-Host "WARNING: WHPX is not enabled (or its state could not be read)."
-        Write-Host "  Open PowerShell as Administrator and run:"
-        Write-Host "    Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All"
-        Write-Host "  then restart. Remember to enable VT-x/AMD-V (SVM) in BIOS/UEFI."
-        Write-Host "  Or rerun this script as Administrator with -EnableVirtualization."
     }
 }
 
@@ -172,9 +161,9 @@ if (-not (Test-Path $SdkManager)) {
 
 # --- Licenses: accepted automatically (running the installer is the consent) ---
 Write-Host "`nDownloading the Android SDK/emulator/system image from Google; the Android SDK License is accepted automatically."
-Say "Accepting licenses and installing packages (platform-tools, emulator, Android $ApiLevel $ImageTag/$Abi)"
-(1..30 | ForEach-Object { "y" }) | & $SdkManager --sdk_root="$Sdk" --licenses | Out-Null
-& $SdkManager --sdk_root="$Sdk" "platform-tools" "emulator" $ImagePackage
+Say "Downloading platform-tools, emulator, Android $ApiLevel $ImageTag/$Abi"
+(1..30 | ForEach-Object { "y" }) | & $SdkManager --sdk_root="$Sdk" --licenses 2>$null | Out-Null
+& $SdkManager --sdk_root="$Sdk" "platform-tools" "emulator" $ImagePackage 2>&1 | Where-Object { $_ -notmatch 'deprecated|android.*binary|d\.android\.com|^\s*$' }
 if ($LASTEXITCODE -ne 0) { throw "sdkmanager package install failed (exit $LASTEXITCODE)." }
 
 # --- Create the VM ---
