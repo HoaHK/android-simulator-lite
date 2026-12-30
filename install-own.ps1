@@ -224,6 +224,21 @@ if (-not (Test-Path $QemuExe)) {
     }
 }
 
+# --- zstd for the preinstalled .qcow2.zst image ---
+if ($Manifest.image.kind -eq "qcow2" -and -not (Test-Path (Join-Path $Runtime "zstd.exe"))) {
+    Say "Downloading zstd $($Manifest.tools.zstd_windows.version) to decompress the image"
+    New-Item -ItemType Directory -Force (Join-Path $Runtime "downloads") | Out-Null
+    $zstdZip = Join-Path $Runtime "downloads\$($Manifest.tools.zstd_windows.file)"
+    Invoke-WebRequest -Uri $Manifest.tools.zstd_windows.url -OutFile $zstdZip
+    $hash = (Get-FileHash $zstdZip -Algorithm SHA256).Hash.ToLower()
+    if ($hash -ne $Manifest.tools.zstd_windows.sha256) { throw "zstd SHA-256 mismatch: $hash" }
+    $zstdTmp = Join-Path $Runtime "downloads\zstd-extract"
+    Expand-Archive -Path $zstdZip -DestinationPath $zstdTmp -Force
+    $zstdExe = Get-ChildItem -Path $zstdTmp -Filter zstd.exe -Recurse | Select-Object -First 1
+    if (-not $zstdExe) { throw "zstd.exe not found in $($Manifest.tools.zstd_windows.file)" }
+    Copy-Item $zstdExe.FullName (Join-Path $Runtime "zstd.exe") -Force
+}
+
 # --- Image + VM creation (handled by simctl) ---
 Say "Downloading the Android image and creating the VM"
 & $Python (Join-Path $Root "engine\simctl.py") install
@@ -231,8 +246,12 @@ if ($LASTEXITCODE -ne 0) { throw "simctl install failed (exit $LASTEXITCODE)." }
 & $Python (Join-Path $Root "engine\simctl.py") doctor
 
 Say "Base setup done. VM: $($Manifest.profile.name)"
-Write-Host "First boot to install Android:  python engine\simctl.py start $($Manifest.profile.name) --install"
-Write-Host "After installing inside QEMU, shut the VM down, then:  python engine\simctl.py start $($Manifest.profile.name) --mark-installed"
+if ($Manifest.image.kind -eq "qcow2") {
+    Write-Host "Preinstalled image - start it directly:  python engine\simctl.py start $($Manifest.profile.name)"
+} else {
+    Write-Host "First boot to install Android:  python engine\simctl.py start $($Manifest.profile.name) --install"
+    Write-Host "After installing inside QEMU, shut the VM down, then:  python engine\simctl.py start $($Manifest.profile.name) --mark-installed"
+}
 Write-Host "Manage: simctl list | start | stop | status | snapshot | clone | delete | install-apk"
 
 if ($script:RestartNeeded) {

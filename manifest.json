@@ -4,20 +4,14 @@
   "image": {
     "android": "12L (API 32)",
     "arch": "x86_64",
-    "file": "Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
-    "id": "blissos-15.9.2-foss-x86_64",
-    "kind": "iso",
-    "notes": "Android 12L FOSS image mirrored unmodified on the project GitHub Releases (own channel) for download speed; SourceForge mirrors kept as fallback. Self-built P2b image will replace this.",
-    "sha256": "686d53f5f270ac2924430a88f9fb94085936a45fcff849044fade792fa39739b",
-    "url": "https://github.com/HoaHK/android-simulator-lite/releases/download/image-v15.9.2/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
-    "mirrors": [
-      "https://gigenet.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
-      "https://cfhcable.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
-      "https://netix.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
-      "https://phoenixnap.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
-      "https://master.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso"
-    ],
-    "size_bytes": 2019557376
+    "file": "blissos-15.9.2-foss-x86_64-preinstalled.qcow2.zst",
+    "id": "blissos-15.9.2-foss-x86_64-preinstalled",
+    "kind": "qcow2",
+    "notes": "Preinstalled BlissOS 15.9.2 FOSS (Android 12L, no Google Services) disk image built by the project workflow from the unmodified upstream system files; boots straight to Android, no install step. Upstream: https://blissos.org. P2b will replace this with a self-built stripped vanilla image under 1GB.",
+    "sha256": "e211cc4eaa25e792029e63fa71c576abb16a76ede4c7571f37d1c1690807bdd0",
+    "url": "https://github.com/HoaHK/android-simulator-lite/releases/download/image-v15.9.2-preinstalled/blissos-15.9.2-foss-x86_64-preinstalled.qcow2.zst",
+    "mirrors": [],
+    "size_bytes": 1934915253
   },
   "profile": {
     "adb_guest_port": 5555,
@@ -26,7 +20,7 @@
     "disk_gb": 12,
     "name": "Lite_Android_12",
     "notes": "vga std (bochs-drm) + software GLES is the configuration proven to boot BlissOS in QEMU; virgl/ANGLE is P2 work.",
-    "ram_mb": 3072,
+    "ram_mb": 1024,
     "vga": "std"
   },
   "qemu": {
@@ -58,5 +52,14 @@
     "file": "python-3.12.10-embed-amd64.zip",
     "url": "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip",
     "notes": "Only downloaded if the machine has no Python 3.9+. Dropped once P2 packages the manager as an .exe."
+  },
+  "tools": {
+    "zstd_windows": {
+      "version": "1.5.7",
+      "file": "zstd-v1.5.7-win64.zip",
+      "url": "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-v1.5.7-win64.zip",
+      "sha256": "acb4e8111511749dc7a3ebedca9b04190e37a17afeb73f55d4425dbf0b90fad9",
+      "notes": "Official zstd Windows build; installer extracts zstd.exe into .runtime-own to decompress the preinstalled .qcow2.zst image."
+    }
   }
 }
