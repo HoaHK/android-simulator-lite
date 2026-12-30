@@ -15,8 +15,6 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
-try { Start-Transcript -Path (Join-Path $Root "install.log") -Force | Out-Null } catch {}
-trap { Write-Host "`nINSTALL FAILED: $_"; Write-Host "Log: install.log in this folder."; try { Stop-Transcript | Out-Null } catch {}; exit 1 }
 
 # Read config.env (key=value)
 $Cfg = @{}
@@ -98,13 +96,21 @@ if ($Runtime -match '\s') {
 }
 
 function Download($url, $dest) {
+    # BITS first: curl.exe downloads have crashed some terminals; BITS is built into Windows and resumes.
     $part = "$dest.part"
-    if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
-        & curl.exe -fL --retry 3 -o $part $url
-        if ($LASTEXITCODE -ne 0) { throw "Download failed: $url" }
-    } else {
-        Invoke-WebRequest -Uri $url -OutFile $part
+    $done = $false
+    try {
+        Import-Module BitsTransfer -ErrorAction Stop
+        Start-BitsTransfer -Source $url -Destination $part -ErrorAction Stop
+        $done = $true
+    } catch {
+        Write-Host "BITS download failed ($($_.Exception.Message)); trying Invoke-WebRequest..."
     }
+    if (-not $done) {
+        $ProgressPreference = "SilentlyContinue"
+        Invoke-WebRequest -Uri $url -OutFile $part -UseBasicParsing
+    }
+    if (-not (Test-Path $part)) { throw "Download failed: $url" }
     Move-Item -Force $part $dest
 }
 
