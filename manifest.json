@@ -7,16 +7,17 @@
     "file": "Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
     "id": "blissos-15.9.2-foss-x86_64",
     "kind": "iso",
-    "notes": "Bliss OS 15 FOSS: no GApps/Play Store, includes microG + F-Droid. Archived build, no OTA. P2 replaces it with a self-built vanilla image.",
-    "sha256": "",
-    "url": "https://downloads.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
+    "notes": "Android 12L FOSS image mirrored unmodified on the project GitHub Releases (own channel) for download speed; SourceForge mirrors kept as fallback. Self-built P2b image will replace this.",
+    "sha256": "686d53f5f270ac2924430a88f9fb94085936a45fcff849044fade792fa39739b",
+    "url": "https://github.com/HoaHK/android-simulator-lite/releases/download/image-v15.9.2/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
     "mirrors": [
       "https://gigenet.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
       "https://cfhcable.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
       "https://netix.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
       "https://phoenixnap.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
       "https://master.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso"
-    ]
+    ],
+    "size_bytes": 2019557376
   },
   "profile": {
     "adb_guest_port": 5555,
