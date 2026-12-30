@@ -1,0 +1,8 @@
+# Runtime downloaded at install time (SDK, JRE, system image, VM data) - never commit to git
+.runtime/
+.runtime-own/
+__pycache__/
+*.zip
+*.tar.gz
+*.log
+.DS_Store

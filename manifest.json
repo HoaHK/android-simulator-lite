@@ -1,0 +1,61 @@
+{
+  "channel": "p2-qemu-portable-pending-hosting",
+  "comment": "Project distribution channel. The self-built portable QEMU (P2) lives in qemu.windows.portable: fill in the url once it is hosted on the project GitHub Releases and the installer uses it automatically; with no url it falls back to the community NSIS build. The self-built P2 image replaces the current one later.",
+  "image": {
+    "android": "12L (API 32)",
+    "arch": "x86_64",
+    "file": "Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
+    "id": "blissos-15.9.2-foss-x86_64",
+    "kind": "iso",
+    "notes": "Bliss OS 15 FOSS: no GApps/Play Store, includes microG + F-Droid. Archived build, no OTA. P2 replaces it with a self-built vanilla image.",
+    "sha256": "",
+    "url": "https://downloads.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
+    "mirrors": [
+      "https://gigenet.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
+      "https://cfhcable.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
+      "https://netix.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
+      "https://phoenixnap.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso",
+      "https://master.dl.sourceforge.net/project/blissos-x86/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso"
+    ]
+  },
+  "profile": {
+    "adb_guest_port": 5555,
+    "adb_host_port": 15555,
+    "cores": 2,
+    "disk_gb": 12,
+    "name": "Lite_Android_12",
+    "notes": "vga std (bochs-drm) + software GLES is the configuration proven to boot BlissOS in QEMU; virgl/ANGLE is P2 work.",
+    "ram_mb": 3072,
+    "vga": "std"
+  },
+  "qemu": {
+    "linux": {
+      "notes": "P1 uses the system QEMU (apt install qemu-system-x86 qemu-utils). KVM if /dev/kvm is available."
+    },
+    "macos": {
+      "notes": "P1 uses the system QEMU (brew install qemu). x86_64 guest only: Intel Macs run HVF, Apple Silicon must use TCG (slow) until the arm64 image lands in P2."
+    },
+    "windows": {
+      "file": "qemu-w64-setup-20261218.exe",
+      "notes": "P1 fallback: the Windows build qemu.org points to (Stefan Weil), silent NSIS install.",
+      "sha256": "43314f79211c787b33cbee2647fd7dadeb95d805643c34613279663177a1e64a",
+      "url": "https://qemu.weilnetz.de/w64/qemu-w64-setup-20261218.exe",
+      "version": "11.2.0 (20261218)",
+      "kind": "nsis",
+      "portable": {
+        "version": "11.2.0",
+        "file": "qemu-portable-win-x64-11.2.0.zip",
+        "url": "",
+        "sha256": "57427840275cf9c22c8053e13281c28a7407d8831cfe7d4b805896c8a91eaf8e",
+        "notes": "QEMU self-built from official source (x86_64-softmmu, WHPX+TCG, SDL, libslirp), unzip-and-run zip. The url stays empty until it is hosted on the project GitHub Releases; placing the zip in .runtime-own/downloads/ makes the installer use it right away without a url.",
+        "size_bytes": 13054633
+      }
+    }
+  },
+  "python_windows": {
+    "version": "3.12.10 embeddable",
+    "file": "python-3.12.10-embed-amd64.zip",
+    "url": "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip",
+    "notes": "Only downloaded if the machine has no Python 3.9+. Dropped once P2 packages the manager as an .exe."
+  }
+}
