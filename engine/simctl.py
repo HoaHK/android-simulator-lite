@@ -193,7 +193,15 @@ def decompress_image(src, dest):
 def build_qemu_args(qemu, vm, iso=None, install=False, headless=False, accel=None):
     """Build the QEMU command for one VM. Pure function, unit-tested."""
     accel = accel or default_accel()
-    cpu = "max" if accel == "tcg" else "host"
+    # WHPX rejects -cpu host passthrough (guest wedges, "Failed to set
+    # register" in qemu.log); qemu64 + SSE4/popcnt/aes is the proven safe
+    # ceiling - AVX/XSAVE features also break upstream WHPX.
+    if accel == "tcg":
+        cpu = "max"
+    elif accel == "whpx":
+        cpu = "qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt,+aes"
+    else:
+        cpu = "host"
     args = [
         str(qemu),
         "-machine", "q35",
