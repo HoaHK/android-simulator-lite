@@ -15,6 +15,8 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+try { Start-Transcript -Path (Join-Path $Root "install.log") -Force | Out-Null } catch {}
+trap { Write-Host "`nINSTALL FAILED: $_"; Write-Host "Log: install.log in this folder."; try { Stop-Transcript | Out-Null } catch {}; exit 1 }
 
 # Read config.env (key=value)
 $Cfg = @{}
@@ -98,7 +100,7 @@ if ($Runtime -match '\s') {
 function Download($url, $dest) {
     $part = "$dest.part"
     if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
-        & curl.exe -fL --retry 3 --progress-bar -o $part $url
+        & curl.exe -fL --retry 3 -o $part $url
         if ($LASTEXITCODE -ne 0) { throw "Download failed: $url" }
     } else {
         Invoke-WebRequest -Uri $url -OutFile $part
