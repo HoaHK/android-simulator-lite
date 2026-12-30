@@ -45,9 +45,9 @@
       "portable": {
         "version": "11.2.0",
         "file": "qemu-portable-win-x64-11.2.0.zip",
-        "url": "",
+        "url": "https://github.com/HoaHK/android-simulator-lite/releases/download/qemu-v11.2.0/qemu-portable-win-x64-11.2.0.zip",
         "sha256": "57427840275cf9c22c8053e13281c28a7407d8831cfe7d4b805896c8a91eaf8e",
-        "notes": "QEMU self-built from official source (x86_64-softmmu, WHPX+TCG, SDL, libslirp), unzip-and-run zip. The url stays empty until it is hosted on the project GitHub Releases; placing the zip in .runtime-own/downloads/ makes the installer use it right away without a url.",
+        "notes": "Self-built portable QEMU hosted on the project GitHub Releases (own channel). Installer downloads and SHA-256-verifies it; a copy placed in .runtime-own/downloads is also accepted.",
         "size_bytes": 13054633
       }
     }
