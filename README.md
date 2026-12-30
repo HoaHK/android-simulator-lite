@@ -6,7 +6,7 @@ Default: **Android 12 (API 31), plain AOSP (`default`) — no Google Services, n
 
 ## Install (first time)
 
-Windows x64 — one command:
+Windows x64 — **double-click `Install.bat`** (no command line). Or one command:
 
 ```powershell
 git clone https://github.com/HoaHK/android-simulator-lite.git android-simulator-lite; cd android-simulator-lite; powershell -ExecutionPolicy Bypass -File .\install.ps1 -Yes
@@ -18,7 +18,7 @@ macOS/Linux:
 git clone https://github.com/HoaHK/android-simulator-lite.git android-simulator-lite && cd android-simulator-lite && chmod +x install.sh sim.sh && ./install.sh --yes
 ```
 
-Already cloned? Run `install.ps1 -Yes` (Windows) or `./install.sh --yes` in the repo folder. Afterwards, reopen the VM any time with `.\sim.ps1 start` (Windows) or `./sim.sh start`.
+Already cloned? Run `install.ps1 -Yes` (Windows) or `./install.sh --yes` in the repo folder. Afterwards, reopen the VM any time by double-clicking `Start.bat` (stop with `Stop.bat`), or `.\sim.ps1 start` / `./sim.sh start`.
 
 > The own-VM QEMU route (`install-own.*`, further down) is experimental and not the default: upstream QEMU WHPX on Windows currently wedges the guest during early kernel boot on some machines.
 
