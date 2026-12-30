@@ -6,11 +6,22 @@ Default: **Android 12 (API 31), plain AOSP (`default`) — no Google Services, n
 
 ## Install (first time)
 
-Windows x64 — **double-click `Install.bat`** (no command line). Or one command:
+Windows x64 — **one single script file, `simulator.ps1`** (install + control, config embedded). Clone and run:
 
 ```powershell
-git clone https://github.com/HoaHK/android-simulator-lite.git android-simulator-lite; cd android-simulator-lite; powershell -ExecutionPolicy Bypass -File .\install.ps1 -Yes
+git clone https://github.com/HoaHK/android-simulator-lite.git android-simulator-lite; cd android-simulator-lite; powershell -ep bypass -f simulator.ps1
 ```
+
+That installs everything and opens the VM. Afterwards:
+
+```powershell
+powershell -ep bypass -f simulator.ps1 start     # reopen the VM
+powershell -ep bypass -f simulator.ps1 stop      # stop it
+powershell -ep bypass -f simulator.ps1 doctor    # check status/acceleration
+powershell -ep bypass -f simulator.ps1 install-apk <file.apk>
+```
+
+(Or double-click `Install.bat` / `Start.bat` / `Stop.bat`.)
 
 macOS/Linux:
 
@@ -18,7 +29,7 @@ macOS/Linux:
 git clone https://github.com/HoaHK/android-simulator-lite.git android-simulator-lite && cd android-simulator-lite && chmod +x install.sh sim.sh && ./install.sh --yes
 ```
 
-Already cloned? Run `install.ps1 -Yes` (Windows) or `./install.sh --yes` in the repo folder. Afterwards, reopen the VM any time by double-clicking `Start.bat` (stop with `Stop.bat`), or `.\sim.ps1 start` / `./sim.sh start`.
+Already cloned? Run `powershell -ep bypass -f simulator.ps1` (Windows) or `./install.sh --yes` (macOS/Linux) in the repo folder. The older split scripts (`install.ps1` + `sim.ps1` + `config.env`) still work and share the same `.runtime/`.
 
 > The own-VM QEMU route (`install-own.*`, further down) is experimental and not the default: upstream QEMU WHPX on Windows currently wedges the guest during early kernel boot on some machines.
 
