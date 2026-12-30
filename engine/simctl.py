@@ -281,6 +281,15 @@ def _dl_probe(urls):
     return None, 0
 
 
+def _progress(done, total, speed=0, eta=0):
+    pct = done * 100 // total if total else 0
+    bar = "#" * (pct // 5) + "-" * (20 - pct // 5)
+    line = f"\r  [{bar}] {pct}%  {done / 1e6:.0f}/{total / 1e6:.0f} MB"
+    if speed:
+        line += f"  {speed / 1e6:.1f} MB/s, ~{eta / 60:.0f} min left"
+    print(line + "   ", end="", flush=True)
+
+
 def download(urls, dest, sha256=""):
     import queue
     import threading
@@ -289,7 +298,7 @@ def download(urls, dest, sha256=""):
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_suffix(dest.suffix + ".part")
     state_file = dest.with_suffix(dest.suffix + ".part.json")
-    print(f"Downloading {urls[0]}\n -> {dest}")
+    print(f"Downloading {dest.name}")
     probe_url, total = _dl_probe(urls)
     if not total:  # server has no Range support: single-stream download
         req = urllib.request.Request(urls[0], headers={"User-Agent": "android-simulator-lite"})
@@ -303,8 +312,7 @@ def download(urls, dest, sha256=""):
                 out.write(chunk)
                 done += len(chunk)
                 if total:
-                    print(f"\r  {done / 1e6:.0f}/{total / 1e6:.0f} MB ({done * 100 // total}%)",
-                          end="", flush=True)
+                    _progress(done, total)
         print()
     else:
         n_chunks = (total + DL_CHUNK - 1) // DL_CHUNK
@@ -370,10 +378,7 @@ def download(urls, dest, sha256=""):
                             elapsed = max(time.time() - started, 0.1)
                             speed = session_bytes[0] / elapsed
                             eta = (total - done_bytes[0]) / speed if speed else 0
-                            print(f"\r  {done_bytes[0] / 1e6:.0f}/{total / 1e6:.0f} MB "
-                                  f"({done_bytes[0] * 100 // total}%) "
-                                  f"{speed / 1e6:.1f} MB/s, ~{eta / 60:.0f} min left   ",
-                                  end="", flush=True)
+                            _progress(done_bytes[0], total, speed, eta)
                         last_err = None
                         break
                     except Exception as e:  # try another mirror
