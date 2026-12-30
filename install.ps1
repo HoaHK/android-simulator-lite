@@ -172,7 +172,7 @@ if ((Test-Path $AvdDir) -and (-not $Recreate)) {
     Write-Host "VM $AvdName already exists, keeping its data (use -Recreate to rebuild it)."
 } else {
     Say "Creating VM $AvdName"
-    "no" | & $AvdManager create avd --force --name $AvdName --package $ImagePackage
+    "no" | & $AvdManager create avd --force --name $AvdName --package $ImagePackage 2>&1 | Where-Object { $_ -notmatch 'custom hardware profile|Auto-selecting|Loading local repository' }
     if ($LASTEXITCODE -ne 0) { throw "avdmanager VM creation failed (exit $LASTEXITCODE)." }
 }
 
@@ -203,10 +203,10 @@ Set-Config "hw.gps" "no"
 Set-Config "fastboot.forceFastBoot" "yes"
 Set-Content -Path $ConfigFile -Value $lines -Encoding ascii
 
-Say "Checking virtualization acceleration"
-& (Join-Path $Sdk "emulator\emulator.exe") -accel-check
+& (Join-Path $Sdk "emulator\emulator.exe") -accel-check > $null 2>&1
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "WARNING: accel-check failed. Check VT-x/AMD-V in BIOS + WHPX, then restart."
+    Write-Host "Note: hardware acceleration is off on this machine, so the VM will run slower."
+    Write-Host "To enable it: run Install.bat as Administrator once (right-click > Run as administrator), restart, then install again. Also check VT-x/AMD-V in BIOS/UEFI."
 }
 
 Say "Install done. VM: $AvdName (Android 12/API $ApiLevel, $ImageTag, $Abi, RAM $($Cfg['RAM_MB'])MB)"
