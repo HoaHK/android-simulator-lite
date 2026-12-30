@@ -1,0 +1,64 @@
+name: Build Android image (P2b, DRAFT)
+
+# DRAFT — prepared 2026-12-30 before the build server exists.
+# Requires a SELF-HOSTED Linux runner labelled `android-image-builder`
+# with >=350GB free disk and >=16GB RAM (Ubuntu LTS, not 24.04 — see
+# docs/P2B-PLAN.md). GitHub-hosted runners cannot do this build.
+# Do not enable until: Phase 0 boot proof passes, the runner exists,
+# and build/package-image.sh's disk-layout step is implemented.
+# On image-v* tags it would upload the .qcow2.zst + .sha256 to GitHub
+# Releases; then fill url/sha256/size into manifest.json (image entry).
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run only (print the plan, build nothing)"
+        type: boolean
+        default: true
+  push:
+    tags:
+      - "image-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-image:
+    # Self-hosted only: 350GB disk / 16GB+ RAM / multi-hour build.
+    runs-on: [self-hosted, linux, android-image-builder]
+    timeout-minutes: 720
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preflight (disk/RAM/OS/deps)
+        run: build/build-image.sh --preflight-only
+
+      - name: Dry run plan
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          build/build-image.sh --dry-run
+          build/package-image.sh --dry-run
+
+      - name: Build vanilla image (Bliss fork, stripped)
+        if: ${{ github.event_name == 'push' || !inputs.dry_run }}
+        run: build/build-image.sh --workdir "$HOME/android-simulator-lite-image"
+
+      - name: Package preinstalled qcow2.zst (<1GB target)
+        if: ${{ github.event_name == 'push' || !inputs.dry_run }}
+        run: |
+          build/package-image.sh \
+            --product-dir "$HOME/android-simulator-lite-image/out/target/product/x86_64" \
+            --out-dir dist-image
+
+      - name: Upload to GitHub Releases (image-v* tags)
+        if: startsWith(github.ref, 'refs/tags/image-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist-image/*.qcow2.zst
+            dist-image/*.qcow2.zst.sha256
+          body: |
+            Self-built minimal Android 12 x86_64 image (Bliss vanilla fork,
+            physical-PC parts stripped). Preinstalled qcow2, zstd-compressed.
+            Verify the SHA-256 before use. See docs/P2B-PLAN.md.
