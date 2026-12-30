@@ -13,7 +13,7 @@ param(
     [switch]$EnableVirtualization,
     [string]$InstallDir = ""
 )
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 # Read config.env (key=value)

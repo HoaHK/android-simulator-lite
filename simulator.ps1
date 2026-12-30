@@ -22,7 +22,7 @@ param(
     [Parameter(Position = 1, ValueFromRemainingArguments = $true)]
     [string[]]$Rest
 )
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 # --- Embedded config (formerly config.env) ---
