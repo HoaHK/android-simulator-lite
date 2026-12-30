@@ -18,6 +18,7 @@ param(
     [switch]$DryRun,
     [switch]$Recreate,
     [switch]$EnableVirtualization,
+    [switch]$ResumeAfterRestart,
     [string]$InstallDir = "",
     [Parameter(Position = 1, ValueFromRemainingArguments = $true)]
     [string[]]$Rest
@@ -167,18 +168,25 @@ function Install-Vm {
     # --- WHPX virtualization ---
     $whpxState = $null
     try { $whpxState = (Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform).State } catch {}
-    if ($whpxState -ne "Enabled") {
-        if ($EnableVirtualization) {
-            $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-            if (-not $isAdmin) {
-                Write-Host "WARNING: -EnableVirtualization needs PowerShell running as Administrator."
-            } else {
-                Say "Enabling Windows Hypervisor Platform (a restart is required afterwards)"
-                Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All -NoRestart | Out-Null
-                Write-Host "WHPX enabled. RESTART the machine, then rerun simulator.ps1."
-                Write-Host "The script keeps installing the SDK/VM, but the VM only runs smoothly after the restart."
-            }
+    if ($whpxState -ne "Enabled" -and -not $ResumeAfterRestart) {
+        # Virtualization is off: enable WHPX, restart, and resume this script automatically after logon.
+        $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+        $self = $MyInvocation.MyCommand.Path
+        if (-not $isAdmin) {
+            Say "Virtualization (WHPX) is off. Requesting administrator rights to enable it..."
+            Start-Process powershell -Verb RunAs -ArgumentList "-NoExit","-ExecutionPolicy","Bypass","-File","`"$self`"","-EnableVirtualization"
+            Write-Host "Approve the UAC prompt. This window can be closed."
+            return
         }
+        Say "Enabling Windows Hypervisor Platform (WHPX)"
+        Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All -NoRestart | Out-Null
+        $resumeCmd = "powershell -NoExit -ExecutionPolicy Bypass -File `"$self`" -ResumeAfterRestart"
+        Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce" -Name "AndroidSimulatorLite" -Value $resumeCmd
+        Write-Host "WHPX enabled. The machine will restart in 15 seconds and this script will continue automatically after you log in."
+        Write-Host "Press Ctrl+C now to cancel the restart (run simulator.ps1 again after restarting manually)."
+        Start-Sleep -Seconds 15
+        Restart-Computer -Force
+        return
     }
 
     try {
